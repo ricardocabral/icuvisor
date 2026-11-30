@@ -10,7 +10,7 @@ lastmod = [":git", "lastmod", "date", "publishDate"]
 
 [params]
 homeTitle = "icuvisor — Talk to your intervals.icu data"
-description = "Open-source MCP for intervals.icu data. Run locally by default or use the hosted HTTPS connector; returned workout-step warnings and deterministic fitness scenarios, not forecasts."
+description = "Connect your AI assistant to intervals.icu training data with icuvisor, an open-source MCP server you can run locally or use over hosted HTTPS."
 github = "https://github.com/ricardocabral/icuvisor"
 intervals = "https://intervals.icu"
 images = ["og-image.png"]
