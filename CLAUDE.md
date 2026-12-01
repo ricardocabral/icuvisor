@@ -8,7 +8,7 @@ icuvisor is an open-source MCP server that connects [intervals.icu](https://inte
 
 ## Authoritative documents
 
-- **What & why:** [`docs/prd/PRD-icuvisor.md`](docs/prd/PRD-icuvisor.md), including wellness scale semantics in §6.2.C.
+- **What & why:** [`docs/prd/PRD-icuvisor.md`](docs/prd/PRD-icuvisor.md), including [wellness scale and nutrition write semantics in §6.2.C](docs/prd/PRD-icuvisor.md#c-tool-catalog-target-launch-set).
 - **When / phasing:** [`ROADMAP.md`](ROADMAP.md)
 - **Current MCP surface:** generated [`web/data/tools.json`](web/data/tools.json).
 - **Contributor rules:** [`CONTRIBUTING.md`](CONTRIBUTING.md)

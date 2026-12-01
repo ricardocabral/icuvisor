@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"maps"
 	"net"
 	"net/http"
 	"slices"
@@ -148,6 +149,99 @@ func TestProtocolEventStartTimeRoundTrip(t *testing.T) {
 			}
 			if writes.Load() != 2 {
 				t.Fatalf("writes = %d, want create and reschedule", writes.Load())
+			}
+		})
+	}
+}
+
+func TestProtocolWellnessNutritionWrite(t *testing.T) {
+	t.Parallel()
+
+	for _, tc := range []struct {
+		name       string
+		arguments  json.RawMessage
+		wantBody   map[string]any
+		wantRow    map[string]any
+		wantFields []string
+	}{
+		{
+			name:       "all totals including zero and decimals",
+			arguments:  json.RawMessage(`{"date":"2026-06-15","kcalConsumed":10001.0,"carbohydrates":2000.5,"protein":1000.25,"fatTotal":0}`),
+			wantBody:   map[string]any{"kcalConsumed": 10001.0, "carbohydrates": 2000.5, "protein": 1000.25, "fatTotal": 0.0},
+			wantRow:    map[string]any{"calories_intake": 10001.0, "carbs_g": 2000.5, "protein_g": 1000.25, "fat_g": 0.0},
+			wantFields: []string{"carbohydrates", "fatTotal", "kcalConsumed", "protein"},
+		},
+		{
+			name:       "single total",
+			arguments:  json.RawMessage(`{"date":"2026-06-15","fatTotal":1000.5}`),
+			wantBody:   map[string]any{"fatTotal": 1000.5},
+			wantRow:    map[string]any{"fat_g": 1000.5},
+			wantFields: []string{"fatTotal"},
+		},
+		{
+			name:       "whole calories in exponent notation",
+			arguments:  json.RawMessage(`{"date":"2026-06-15","kcalConsumed":2.4e3}`),
+			wantBody:   map[string]any{"kcalConsumed": 2400.0},
+			wantRow:    map[string]any{"calories_intake": 2400.0},
+			wantFields: []string{"kcalConsumed"},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			const date = "2026-06-15"
+			client, closeUpstream := newProtocolIntervalsClient(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Content-Type", "application/json")
+				switch {
+				case r.Method == http.MethodGet && r.URL.Path == "/athlete/i12345":
+					if _, err := w.Write([]byte(`{"id":"i12345","timezone":"UTC","preferred_units":"metric"}`)); err != nil {
+						t.Error(err)
+					}
+				case r.Method == http.MethodPut && r.URL.Path == "/athlete/i12345/wellness/"+date:
+					var body map[string]any
+					if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+						t.Error(err)
+						w.WriteHeader(http.StatusBadRequest)
+						return
+					}
+					if !maps.Equal(body, tc.wantBody) {
+						t.Errorf("wellness PUT body = %v, want %v", body, tc.wantBody)
+					}
+					body["id"] = date
+					if err := json.NewEncoder(w).Encode(body); err != nil {
+						t.Error(err)
+					}
+				default:
+					t.Errorf("unexpected upstream request: %s %s", r.Method, r.URL.Path)
+					w.WriteHeader(http.StatusNotFound)
+				}
+			}))
+			defer closeUpstream()
+			capability := safety.NewCapability(safety.ModeSafe)
+			registry := tools.NewRegistryWithOptions(client, tools.RegistryOptions{Version: "test", Capability: capability})
+			ctx, session, cleanup := connectTestClientWithOptions(t, Options{Registry: registry, Capability: capability})
+			defer cleanup()
+
+			result, err := session.CallTool(ctx, &sdkmcp.CallToolParams{Name: toolcatalog.UpdateWellness, Arguments: tc.arguments})
+			if err != nil || result.IsError {
+				t.Fatalf("CallTool() = %#v, error = %v", result, err)
+			}
+			var out struct {
+				Wellness map[string]any `json:"wellness"`
+				Meta     struct {
+					FieldsUpdated []string `json:"fields_updated"`
+				} `json:"_meta"`
+			}
+			if err := json.Unmarshal([]byte(callToolText(result)), &out); err != nil {
+				t.Fatal(err)
+			}
+			for field, want := range tc.wantRow {
+				if out.Wellness[field] != want {
+					t.Errorf("wellness.%s = %v, want %v", field, out.Wellness[field], want)
+				}
+			}
+			if !slices.Equal(out.Meta.FieldsUpdated, tc.wantFields) {
+				t.Errorf("fields_updated = %v, want %v", out.Meta.FieldsUpdated, tc.wantFields)
 			}
 		})
 	}

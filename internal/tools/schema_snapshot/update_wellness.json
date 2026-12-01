@@ -81,6 +81,12 @@
       "minimum": 0,
       "type": "number"
     },
+    "carbohydrates": {
+      "description": "Daily carbohydrate intake in grams. Read as carbs_g.",
+      "maximum": 3.4028234663852886e+38,
+      "minimum": 0,
+      "type": "number"
+    },
     "date": {
       "description": "Required athlete-local wellness date as YYYY-MM-DD.",
       "type": "string"
@@ -89,6 +95,12 @@
       "description": "Manual diastolic blood pressure in mmHg.",
       "minimum": 0,
       "type": "integer"
+    },
+    "fatTotal": {
+      "description": "Daily total fat intake in grams. Read as fat_g.",
+      "maximum": 3.4028234663852886e+38,
+      "minimum": 0,
+      "type": "number"
     },
     "fatigue": {
       "description": "1-5 (athlete-reported fatigue); fatigue scale.",
@@ -122,6 +134,12 @@
       "description": "Optional free-text injury or limitation note. Preserved verbatim.",
       "type": "string"
     },
+    "kcalConsumed": {
+      "description": "Daily energy intake in whole kcal. Read as calories_intake.",
+      "maximum": 2147483647,
+      "minimum": 0,
+      "type": "integer"
+    },
     "lactate": {
       "description": "Manual blood lactate in mmol/L.",
       "minimum": 0,
@@ -146,6 +164,12 @@
       "maximum": 5,
       "minimum": 1,
       "type": "integer"
+    },
+    "protein": {
+      "description": "Daily protein intake in grams. Read as protein_g.",
+      "maximum": 3.4028234663852886e+38,
+      "minimum": 0,
+      "type": "number"
     },
     "respiration": {
       "description": "respiration: breaths per minute.",
