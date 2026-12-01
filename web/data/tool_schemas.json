@@ -3625,7 +3625,7 @@
   },
   "update_wellness": {
     "name": "update_wellness",
-    "description": "Update one athlete-local wellness row with sparse manual fields: subjective scales including hydration (1-4), measurements, injury text, and locked; hydrationVolume is read-only and unsupported for writes; legacy feel remains in the input schema for compatibility but rejects with field_not_writable: feel (not accepted by intervals.icu wellness write), device-owned sleepScore rejects with field_not_writable: sleepScore (device-managed), and _native rejects with field_not_writable: _native (bridge-managed).",
+    "description": "Update one athlete-local wellness row with sparse manual fields: subjective scales including hydration (1-4), measurements, nutrition totals, injury text, and locked; hydrationVolume is read-only and unsupported for writes; legacy feel remains in the input schema for compatibility but rejects with field_not_writable: feel (not accepted by intervals.icu wellness write), device-owned sleepScore rejects with field_not_writable: sleepScore (device-managed), and _native rejects with field_not_writable: _native (bridge-managed).",
     "arguments": [
       {
         "name": "abdomen",
@@ -3646,6 +3646,12 @@
         "description": "Manual body fat percentage, 0-100%."
       },
       {
+        "name": "carbohydrates",
+        "required": false,
+        "type": "number",
+        "description": "Daily carbohydrate intake in grams. Read as carbs_g."
+      },
+      {
         "name": "date",
         "required": true,
         "type": "string",
@@ -3656,6 +3662,12 @@
         "required": false,
         "type": "integer",
         "description": "Manual diastolic blood pressure in mmHg."
+      },
+      {
+        "name": "fatTotal",
+        "required": false,
+        "type": "number",
+        "description": "Daily total fat intake in grams. Read as fat_g."
       },
       {
         "name": "fatigue",
@@ -3695,6 +3707,12 @@
         "description": "Optional free-text injury or limitation note. Preserved verbatim."
       },
       {
+        "name": "kcalConsumed",
+        "required": false,
+        "type": "integer",
+        "description": "Daily energy intake in whole kcal. Read as calories_intake."
+      },
+      {
         "name": "lactate",
         "required": false,
         "type": "number",
@@ -3723,6 +3741,12 @@
         "required": false,
         "type": "integer",
         "description": "1-5 (athlete-reported motivation); motivation scale."
+      },
+      {
+        "name": "protein",
+        "required": false,
+        "type": "number",
+        "description": "Daily protein intake in grams. Read as protein_g."
       },
       {
         "name": "respiration",

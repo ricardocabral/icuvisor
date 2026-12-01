@@ -20,6 +20,10 @@ type WellnessParams struct {
 // WriteWellnessParams contains sparse writable wellness fields for one local date.
 type WriteWellnessParams struct {
 	Date           string
+	KcalConsumed   *int
+	Carbohydrates  *float64
+	Protein        *float64
+	FatTotal       *float64
 	Feel           *int
 	Fatigue        *int
 	Mood           *int
@@ -214,6 +218,10 @@ func writeWellnessBody(params WriteWellnessParams) (map[string]any, error) {
 		return nil, fmt.Errorf("updating wellness: hydration must be 1-4")
 	}
 	body := map[string]any{}
+	setSparse(body, "kcalConsumed", params.KcalConsumed)
+	setSparse(body, "carbohydrates", params.Carbohydrates)
+	setSparse(body, "protein", params.Protein)
+	setSparse(body, "fatTotal", params.FatTotal)
 	setSparse(body, "fatigue", params.Fatigue)
 	setSparse(body, "mood", params.Mood)
 	setSparse(body, "sleepQuality", params.SleepQuality)
