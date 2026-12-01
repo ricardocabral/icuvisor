@@ -113,6 +113,8 @@ func TestUpdateWellnessRejectsOutOfRangeAndReadOnlyArgumentsBeforeWrite(t *testi
 		`{"date":"2026-05-01","abdomen":-1}`,
 		`{"date":"2026-05-01","kcalConsumed":-1}`,
 		`{"date":"2026-05-01","kcalConsumed":1.5}`,
+		`{"date":"2026-05-01","kcalConsumed":1.0000000000000001}`,
+		`{"date":"2026-05-01","kcalConsumed":"2400"}`,
 		`{"date":"2026-05-01","kcalConsumed":2147483648}`,
 		`{"date":"2026-05-01","carbohydrates":-0.5}`,
 		`{"date":"2026-05-01","protein":-0.5}`,

@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"math/big"
 	"sort"
 	"strings"
 
@@ -16,7 +17,7 @@ import (
 
 const (
 	updateWellnessName                    = "update_wellness"
-	updateWellnessDescription             = "Update one athlete-local wellness row with sparse manual fields: subjective scales including hydration (1-4), measurements, nutrition totals, injury text, and locked; hydrationVolume is read-only and unsupported for writes; legacy feel remains in the input schema for compatibility but rejects with field_not_writable: feel (not accepted by intervals.icu wellness write), device-owned sleepScore rejects with field_not_writable: sleepScore (device-managed), and _native rejects with field_not_writable: _native (bridge-managed). Each supplied nutrition value replaces the stored daily total. To add a meal, read that day with get_wellness_data, add the meal, and write the new totals."
+	updateWellnessDescription             = "Set daily nutrition totals or update other sparse manual fields for one athlete-local date. Other manual fields include subjective scales such as hydration (1-4), measurements, injury text, and locked. hydrationVolume is read-only. For compatibility the schema still lists legacy feel, which returns field_not_writable: feel (not accepted by intervals.icu wellness write). Device-owned sleepScore returns field_not_writable: sleepScore (device-managed). The _native sidecar returns field_not_writable: _native (bridge-managed). Each supplied nutrition value replaces the stored daily total. To add a meal, read that day with get_wellness_data, add the meal, and write the new totals."
 	invalidUpdateWellnessArgumentsMessage = "invalid update_wellness arguments; provide date as YYYY-MM-DD and writable wellness fields with documented ranges"
 	writeWellnessMessage                  = "could not update wellness; check intervals.icu credentials, athlete ID, date, lock state, and writable fields"
 	poundsToKilograms                     = 0.45359237
@@ -33,10 +34,6 @@ var updateWellnessSubjectiveScaleFields = []string{
 }
 
 var updateWellnessMeasurementFields = []string{
-	"kcalConsumed",
-	"carbohydrates",
-	"protein",
-	"fatTotal",
 	"weight",
 	"bodyFat",
 	"abdomen",
@@ -72,11 +69,13 @@ type WellnessWriterClient interface {
 }
 
 type updateWellnessRequest struct {
-	Date           string   `json:"date"`
-	KcalConsumed   *int     `json:"kcalConsumed,omitempty"`
-	Carbohydrates  *float64 `json:"carbohydrates,omitempty"`
-	Protein        *float64 `json:"protein,omitempty"`
-	FatTotal       *float64 `json:"fatTotal,omitempty"`
+	Date string `json:"date"`
+
+	KcalConsumed  *wellnessKilocalories `json:"kcalConsumed,omitempty"`
+	Carbohydrates *float64              `json:"carbohydrates,omitempty"`
+	Protein       *float64              `json:"protein,omitempty"`
+	FatTotal      *float64              `json:"fatTotal,omitempty"`
+
 	Fatigue        *int     `json:"fatigue,omitempty"`
 	Mood           *int     `json:"mood,omitempty"`
 	SleepQuality   *int     `json:"sleepQuality,omitempty"`
@@ -100,6 +99,18 @@ type updateWellnessRequest struct {
 	Injury         *string  `json:"injury,omitempty"`
 	Locked         *bool    `json:"locked,omitempty"`
 	IncludeFull    bool     `json:"include_full,omitempty"`
+}
+
+type wellnessKilocalories int
+
+// UnmarshalJSON accepts all whole-valued JSON numbers that fit the upstream field.
+func (kcal *wellnessKilocalories) UnmarshalJSON(raw []byte) error {
+	value, ok := new(big.Rat).SetString(string(raw))
+	if !ok || !value.IsInt() || value.Sign() < 0 || value.Num().Cmp(big.NewInt(math.MaxInt32)) > 0 {
+		return fmt.Errorf("%w: kcalConsumed must be a whole number from 0 to %d", ErrInvalidInput, math.MaxInt32)
+	}
+	*kcal = wellnessKilocalories(value.Num().Int64())
+	return nil
 }
 
 type updateWellnessResponse struct {
@@ -256,9 +267,6 @@ func validateUpdateWellnessRanges(args updateWellnessRequest) error {
 			return err
 		}
 	}
-	if err := validateIntRange("kcalConsumed", args.KcalConsumed, 0, math.MaxInt32); err != nil {
-		return err
-	}
 	for field, value := range map[string]*float64{
 		"carbohydrates": args.Carbohydrates,
 		"protein":       args.Protein,
@@ -325,7 +333,7 @@ func validateFloatRange(field string, value *float64, min float64, max float64) 
 func wellnessWriteParams(args updateWellnessRequest, profile intervals.AthleteWithSportSettings, timezoneFallback string) (intervals.WriteWellnessParams, updateWellnessMeta) {
 	params := intervals.WriteWellnessParams{
 		Date:           args.Date,
-		KcalConsumed:   args.KcalConsumed,
+		KcalConsumed:   (*int)(args.KcalConsumed),
 		Carbohydrates:  args.Carbohydrates,
 		Protein:        args.Protein,
 		FatTotal:       args.FatTotal,

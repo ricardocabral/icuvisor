@@ -3625,7 +3625,7 @@
   },
   "update_wellness": {
     "name": "update_wellness",
-    "description": "Update one athlete-local wellness row with sparse manual fields: subjective scales including hydration (1-4), measurements, nutrition totals, injury text, and locked; hydrationVolume is read-only and unsupported for writes; legacy feel remains in the input schema for compatibility but rejects with field_not_writable: feel (not accepted by intervals.icu wellness write), device-owned sleepScore rejects with field_not_writable: sleepScore (device-managed), and _native rejects with field_not_writable: _native (bridge-managed).",
+    "description": "Set daily nutrition totals or update other sparse manual fields for one athlete-local date.",
     "arguments": [
       {
         "name": "abdomen",
