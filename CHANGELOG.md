@@ -7,9 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-01
+
 ### Added
 
-- `update_wellness` accepts daily calorie, carbohydrate, protein, and fat totals (#80).
+- `update_wellness` accepts daily calories in whole kcal and carbohydrates, protein, and fat in grams. Each supplied value replaces the stored total for that field. [Issue #80](https://github.com/ricardocabral/icuvisor/issues/80)
+- The Claude Project guide includes a copyable workflow for adding a meal to existing daily totals. [Log a meal](https://icuvisor.app/guides/claude-project-instructions/#log-a-meal)
+
+### Changed
+
+- Clarified the description shown for the icuvisor website in search results.
+- Updated the Go toolchain to 1.26.11.
 
 ## [1.10.0] - 2026-11-05
 
@@ -569,7 +577,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Initial public release.
 
-[Unreleased]: https://github.com/ricardocabral/icuvisor/compare/v1.10.0...HEAD
+[Unreleased]: https://github.com/ricardocabral/icuvisor/compare/v1.11.0...HEAD
+[1.11.0]: https://github.com/ricardocabral/icuvisor/compare/v1.10.0...v1.11.0
 [1.10.0]: https://github.com/ricardocabral/icuvisor/compare/v1.9.0...v1.10.0
 [1.9.0]: https://github.com/ricardocabral/icuvisor/compare/v1.8.2...v1.9.0
 [1.8.2]: https://github.com/ricardocabral/icuvisor/compare/v1.8.1...v1.8.2

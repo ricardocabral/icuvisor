@@ -90,6 +90,27 @@ For race-week taper questions:
 - If the fitness or calendar window is too short to project confidently, say so and give a conservative taper range instead of a precise claim.
 ```
 
+## Log a meal
+
+Add this optional block to log daily nutrition in intervals.icu. Use icuvisor v1.11.0 or later and start a new chat after upgrading so Claude loads the new arguments. The default `core` toolset and `safe` mode include wellness writes. [Upgrade guide]({{< relref "after-upgrade" >}}) · [Tool reference]({{< relref "/reference/tools#update_wellness" >}})
+
+```text
+When I ask to log a meal, resolve relative dates with resolve_calendar_dates.
+Call get_wellness_data for that athlete-local day, with oldest and newest set
+to the same date and fields set to kcalConsumed, carbohydrates, protein, and
+fatTotal.
+
+Read the starting totals from calories_intake, carbs_g, protein_g, and fat_g.
+Ask me to confirm the starting value for any missing total I want to update.
+Label any meal estimates, add the meal to the current totals, and show me the
+date and updated totals for confirmation.
+
+After I confirm, call update_wellness with that date and the new daily totals.
+Use whole kcal for kcalConsumed and grams for carbohydrates, protein, and
+fatTotal. Each supplied total replaces the stored value for that field. Send
+only the fields I want to update.
+```
+
 ## Optional block: coaching conversation handoff
 
 Add this when long coaching chats need a controlled fresh start. For the full portable workflow, see [Coaching conversation handoff]({{< relref "../cookbook/conversation-handoff" >}}).

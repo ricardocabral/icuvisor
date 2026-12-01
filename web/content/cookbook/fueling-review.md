@@ -8,6 +8,8 @@ This recipe reviews **what you logged**. It does not turn load, calories, or
 an upstream estimate into a personal fueling prescription. Every fact names its
 source; any general education is separate from the evidence.
 
+To add a meal to your daily totals, use the [Claude Project meal-logging workflow]({{< relref "../guides/claude-project-instructions#log-a-meal" >}}).
+
 ## When to use this
 
 - To see which recent sessions have usable logged carbohydrate-per-hour evidence.
